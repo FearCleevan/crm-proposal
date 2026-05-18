@@ -1,14 +1,1179 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Brisk CRM — Modern sales platform to manage leads, automate follow-ups, and close deals faster." />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Brisk CRM</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brisk CRM — Client Proposal</title>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand:    #6366f1;
+    --brand-dk: #4f46e5;
+    --brand-lt: #eef2ff;
+    --emerald:  #10b981;
+    --amber:    #f59e0b;
+    --rose:     #f43f5e;
+    --slate-50: #f8fafc;
+    --slate-100:#f1f5f9;
+    --slate-200:#e2e8f0;
+    --slate-300:#cbd5e1;
+    --slate-500:#64748b;
+    --slate-700:#334155;
+    --slate-900:#0f172a;
+    --radius:   12px;
+  }
+
+  html { font-size: 15px; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--slate-700);
+    background: #fff;
+    line-height: 1.6;
+  }
+
+  /* ── Print setup ──────────────────────────────────────────── */
+  @media print {
+    html { font-size: 11pt; }
+    .no-print { display: none !important; }
+    .page-break { break-before: page; }
+    body { background: #fff; }
+    .cover { min-height: 100vh; }
+  }
+
+  /* ── Print button ─────────────────────────────────────────── */
+  .print-btn {
+    position: fixed;
+    top: 24px; right: 24px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(99,102,241,.35);
+    transition: background .15s;
+  }
+  .print-btn:hover { background: var(--brand-dk); }
+
+  /* ── Layout ───────────────────────────────────────────────── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  section { padding: 64px 0; }
+
+  h1, h2, h3, h4 { color: var(--slate-900); line-height: 1.2; }
+  h1 { font-size: 2.8rem; font-weight: 800; }
+  h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 8px; }
+  h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+  h4 { font-size: 0.95rem; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: .05em; }
+
+  p { margin-bottom: 12px; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 4px; }
+
+  .label {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+
+  /* ── Cover ────────────────────────────────────────────────── */
+  .cover {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #1e1b4b 0%, var(--brand-dk) 50%, #6366f1 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    padding: 80px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: rgba(255,255,255,.04);
+    border-radius: 50%;
+    top: -200px; right: -200px;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: rgba(255,255,255,.04);
+    border-radius: 50%;
+    bottom: -100px; left: -100px;
+  }
+
+  .cover-logo {
+    width: 72px; height: 72px;
+    background: rgba(255,255,255,.15);
+    border: 2px solid rgba(255,255,255,.3);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 900;
+    margin: 0 auto 32px;
+    backdrop-filter: blur(10px);
+  }
+
+  .cover h1 {
+    color: #fff;
+    font-size: 3.5rem;
+    margin-bottom: 16px;
+  }
+
+  .cover .subtitle {
+    font-size: 1.3rem;
+    opacity: .8;
+    max-width: 580px;
+    margin: 0 auto 48px;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .cover-meta-item {
+    text-align: center;
+  }
+
+  .cover-meta-item .val {
+    font-size: 2rem;
+    font-weight: 800;
+    display: block;
+  }
+
+  .cover-meta-item .key {
+    font-size: 0.8rem;
+    opacity: .65;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  .cover-date {
+    position: absolute;
+    bottom: 40px;
+    opacity: .5;
+    font-size: 0.85rem;
+  }
+
+  /* ── Divider ──────────────────────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: var(--slate-200);
+    margin: 0;
+  }
+
+  /* ── Section header ───────────────────────────────────────── */
+  .section-header {
+    margin-bottom: 40px;
+  }
+
+  .section-header .eyebrow {
+    color: var(--brand);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .section-header p {
+    color: var(--slate-500);
+    font-size: 1.05rem;
+    max-width: 580px;
+  }
+
+  /* ── Executive summary ────────────────────────────────────── */
+  .exec-summary {
+    background: var(--brand-lt);
+    border-left: 4px solid var(--brand);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+  }
+
+  .exec-summary p {
+    font-size: 1.05rem;
+    color: var(--slate-700);
+    margin: 0;
+  }
+
+  /* ── Stats row ────────────────────────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .stat-card {
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-card .num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand);
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-card .desc {
+    font-size: 0.78rem;
+    color: var(--slate-500);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  /* ── Feature modules ──────────────────────────────────────── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .feature-card {
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color .15s;
+    break-inside: avoid;
+  }
+
+  .feature-card:hover {
+    border-color: var(--brand);
+  }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 14px;
+  }
+
+  .feature-card h3 {
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+
+  .feature-card p {
+    font-size: 0.85rem;
+    color: var(--slate-500);
+    margin-bottom: 12px;
+  }
+
+  .feature-card ul {
+    font-size: 0.82rem;
+    color: var(--slate-600);
+    list-style: none;
+    padding: 0;
+  }
+
+  .feature-card ul li::before {
+    content: '✓ ';
+    color: var(--emerald);
+    font-weight: 700;
+  }
+
+  /* ── Color variants for icons ────────────────────────────── */
+  .ic-indigo  { background: #eef2ff; }
+  .ic-emerald { background: #ecfdf5; }
+  .ic-amber   { background: #fffbeb; }
+  .ic-rose    { background: #fff1f2; }
+  .ic-sky     { background: #f0f9ff; }
+  .ic-violet  { background: #f5f3ff; }
+  .ic-orange  { background: #fff7ed; }
+  .ic-teal    { background: #f0fdfa; }
+  .ic-pink    { background: #fdf2f8; }
+  .ic-cyan    { background: #ecfeff; }
+
+  /* ── Pipeline section ──────────────────────────────────────── */
+  .pipeline-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+    margin: 32px 0;
+  }
+
+  .pipeline-step {
+    text-align: center;
+    padding: 20px 12px;
+    position: relative;
+  }
+
+  .pipeline-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--slate-300);
+    font-size: 1.4rem;
+  }
+
+  .step-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+  }
+
+  .pipeline-step h4 {
+    font-size: 0.8rem;
+    color: var(--slate-700);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 4px;
+  }
+
+  .pipeline-step p {
+    font-size: 0.75rem;
+    color: var(--slate-500);
+    margin: 0;
+  }
+
+  /* ── Role table ───────────────────────────────────────────── */
+  .role-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 0.85rem;
+  }
+
+  .role-table th {
+    background: var(--slate-50);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--slate-500);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    border-bottom: 1.5px solid var(--slate-200);
+  }
+
+  .role-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--slate-100);
+    vertical-align: top;
+  }
+
+  .role-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .role-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .badge-admin   { background: #f5f3ff; color: #7c3aed; }
+  .badge-analyst { background: #eff6ff; color: #1d4ed8; }
+  .badge-agent   { background: #ecfdf5; color: #059669; }
+
+  .check { color: var(--emerald); font-weight: 700; }
+  .dash  { color: var(--slate-300); }
+
+  /* ── Tech stack ──────────────────────────────────────────── */
+  .tech-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .tech-chip {
+    background: var(--slate-100);
+    border: 1.5px solid var(--slate-200);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--slate-700);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tech-chip .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── Security list ────────────────────────────────────────── */
+  .security-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .security-item {
+    background: var(--slate-50);
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 20px;
+    break-inside: avoid;
+  }
+
+  .security-item .icon { font-size: 1.5rem; margin-bottom: 8px; }
+
+  .security-item h4 {
+    font-size: 0.85rem;
+    color: var(--slate-900);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 4px;
+  }
+
+  .security-item p {
+    font-size: 0.78rem;
+    color: var(--slate-500);
+    margin: 0;
+  }
+
+  /* ── CTA / closing ────────────────────────────────────────── */
+  .closing {
+    background: linear-gradient(135deg, #1e1b4b, var(--brand-dk));
+    color: #fff;
+    border-radius: 20px;
+    padding: 56px 48px;
+    text-align: center;
+    break-inside: avoid;
+  }
+
+  .closing h2 { color: #fff; font-size: 2rem; margin-bottom: 12px; }
+  .closing p  { opacity: .75; font-size: 1.05rem; max-width: 500px; margin: 0 auto 32px; }
+
+  .cta-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .cta-btn {
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .cta-primary {
+    background: #fff;
+    color: var(--brand-dk);
+  }
+
+  .cta-secondary {
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,.3);
+  }
+
+  /* ── Footer ───────────────────────────────────────────────── */
+  .footer {
+    padding: 32px 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--slate-400);
+    border-top: 1px solid var(--slate-200);
+  }
+
+  /* ── Highlight box ────────────────────────────────────────── */
+  .highlight-box {
+    background: var(--brand-lt);
+    border: 1.5px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 24px 0;
+    break-inside: avoid;
+  }
+
+  .highlight-box h4 { color: var(--brand-dk); margin-bottom: 6px; font-size: 0.85rem; }
+  .highlight-box p  { color: #3730a3; font-size: 0.88rem; margin: 0; }
+
+  /* ── Responsive ───────────────────────────────────────────── */
+  @media (max-width: 680px) {
+    .feature-grid, .stats-row, .pipeline-steps, .security-grid {
+      grid-template-columns: 1fr;
+    }
+    h1 { font-size: 2.2rem; }
+    .cover h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Print Button -->
+<button class="print-btn no-print" onclick="window.print()">
+  🖨️ Save as PDF
+</button>
+
+<!-- ══════════════════════════════════════════════════════════
+     COVER PAGE
+══════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-logo">B</div>
+  <h1>Brisk CRM</h1>
+  <p class="subtitle">
+    A complete, enterprise-ready Customer Relationship Management platform — purpose-built for modern B2B sales teams.
+  </p>
+
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="val">11</span>
+      <span class="key">Feature Modules</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">3</span>
+      <span class="key">User Roles</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">25+</span>
+      <span class="key">Data Fields</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="val">100K+</span>
+      <span class="key">Row Capacity</span>
+    </div>
+  </div>
+
+  <span class="cover-date">Prepared May 2026 &nbsp;·&nbsp; Confidential</span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     EXECUTIVE SUMMARY
+══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Executive Summary</span>
+      <h2>One Platform. Every Sales Touchpoint.</h2>
+      <p>Brisk CRM is a full-stack, cloud-native sales management platform that centralises your team's leads, deals, communications, and analytics — with zero vendor lock-in and no per-seat surprises.</p>
+    </div>
+
+    <div class="exec-summary">
+      <p>
+        Whether you're managing 500 leads or 100,000, Brisk CRM gives your team the tools to capture, qualify, close, and analyse every opportunity — from the first touchpoint to signed contract. Built on proven open-source infrastructure, it's ready to deploy today and scale with you tomorrow.
+      </p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="num">11</span>
+        <span class="desc">Core Modules</span>
+      </div>
+      <div class="stat-card">
+        <span class="num">17</span>
+        <span class="desc">Granular Permissions</span>
+      </div>
+      <div class="stat-card">
+        <span class="num">100K+</span>
+        <span class="desc">Lead Capacity</span>
+      </div>
+      <div class="stat-card">
+        <span class="num">∞</span>
+        <span class="desc">Scalable Records</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     FEATURE MODULES
+══════════════════════════════════════════════════════════ -->
+<section class="page-break">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Feature Modules</span>
+      <h2>Everything Your Team Needs</h2>
+      <p>Eleven fully integrated modules that work together out of the box — no plugins, no add-ons required.</p>
+    </div>
+
+    <div class="feature-grid">
+
+      <!-- 1. Dashboard -->
+      <div class="feature-card">
+        <div class="feature-icon ic-indigo">📊</div>
+        <h3>Dashboard &amp; Analytics</h3>
+        <p>Real-time sales overview with customisable widgets, revenue trends, and geographic breakdowns.</p>
+        <ul>
+          <li>Revenue &amp; pipeline metrics at a glance</li>
+          <li>Monthly revenue trend charts</li>
+          <li>Lead source &amp; geographic distribution</li>
+          <li>Drag-to-customise widget layout</li>
+          <li>One-click CSV dashboard export</li>
+        </ul>
+      </div>
+
+      <!-- 2. Prospects -->
+      <div class="feature-card">
+        <div class="feature-icon ic-emerald">👥</div>
+        <h3>Prospects &amp; Lead Management</h3>
+        <p>Centralised lead database with 25+ fields, smart search, bulk actions, and full audit history.</p>
+        <ul>
+          <li>Searchable, sortable table (server-side pagination)</li>
+          <li>25+ configurable columns with toggle picker</li>
+          <li>Compact / comfortable row density</li>
+          <li>18-criteria advanced filter panel</li>
+          <li>Bulk status change &amp; bulk delete</li>
+          <li>Duplicate detection on new prospect add</li>
+          <li>Detail sheet with full edit form</li>
+        </ul>
+      </div>
+
+      <!-- 3. Deals -->
+      <div class="feature-card">
+        <div class="feature-icon ic-amber">🤝</div>
+        <h3>Deals &amp; Sales Pipeline</h3>
+        <p>Visual Kanban board with drag-and-drop stage management, revenue forecasting, and probability scoring.</p>
+        <ul>
+          <li>Kanban board (7 configurable stages)</li>
+          <li>List view alternative for dense pipelines</li>
+          <li>Drag-and-drop stage transitions</li>
+          <li>Pipeline value, win rate &amp; avg deal metrics</li>
+          <li>Deal detail: value, probability, close date, assignee</li>
+          <li>Stage &amp; assignee filtering</li>
+        </ul>
+      </div>
+
+      <!-- 4. Emails -->
+      <div class="feature-card">
+        <div class="feature-icon ic-sky">✉️</div>
+        <h3>Email &amp; Campaign Management</h3>
+        <p>Built-in email client for sending, receiving, and templating — connected to Resend for reliable delivery.</p>
+        <ul>
+          <li>Inbox, Sent &amp; Drafts folders</li>
+          <li>Compose with multi-recipient chips (to/cc/bcc)</li>
+          <li>Save drafts &amp; resume later</li>
+          <li>Email templates with dynamic variables</li>
+          <li>Template library management</li>
+          <li>Unread badges &amp; star/flag important emails</li>
+        </ul>
+      </div>
+
+      <!-- 5. Data Pipeline -->
+      <div class="feature-card">
+        <div class="feature-icon ic-violet">⚡</div>
+        <h3>Smart Data Pipeline</h3>
+        <p>Automated CSV ingestion that maps any column format to your CRM template — no manual reformatting required.</p>
+        <ul>
+          <li>Drag-and-drop CSV upload (any format)</li>
+          <li>AI-style auto column mapping (client-side)</li>
+          <li>4-step wizard: Upload → Map → Preview → Import</li>
+          <li>Name splitting (Full Name → First + Last)</li>
+          <li>Duplicate handling (skip / merge / overwrite)</li>
+          <li>Session history with column map snapshots</li>
+          <li>Include rows without email toggle</li>
+        </ul>
+      </div>
+
+      <!-- 6. Reports -->
+      <div class="feature-card">
+        <div class="feature-icon ic-teal">📈</div>
+        <h3>Reports &amp; Performance Analytics</h3>
+        <p>Five pre-built report types with date-range filtering and per-report CSV export.</p>
+        <ul>
+          <li>Leads Report — source breakdown &amp; qualification rates</li>
+          <li>Conversion Funnel — stage-by-stage %</li>
+          <li>Revenue Over Time — 24-month trend</li>
+          <li>Activity Summary — calls, emails, meetings</li>
+          <li>User Performance — team-level stats</li>
+          <li>Export any report to CSV</li>
+        </ul>
+      </div>
+
+      <!-- 7. Workflows -->
+      <div class="feature-card">
+        <div class="feature-icon ic-orange">⚙️</div>
+        <h3>Workflow Automation</h3>
+        <p>Low-code automation builder for repetitive tasks — with execution history and status monitoring.</p>
+        <ul>
+          <li>Trigger → Condition → Action builder</li>
+          <li>Activate / pause workflows instantly</li>
+          <li>Duplicate &amp; reuse workflow templates</li>
+          <li>Run count &amp; last-execution timestamp</li>
+          <li>Full execution log for debugging</li>
+          <li>Filter by active / paused status</li>
+        </ul>
+      </div>
+
+      <!-- 8. Notes -->
+      <div class="feature-card">
+        <div class="feature-icon ic-cyan">📝</div>
+        <h3>Notes &amp; Activity Logging</h3>
+        <p>Contextual note-taking linked to prospects or deals, with search and category filters.</p>
+        <ul>
+          <li>Create, edit &amp; delete notes</li>
+          <li>Link notes to any prospect or deal</li>
+          <li>Standalone notes (not linked to a record)</li>
+          <li>Filter: All / Deal / Prospect / Standalone</li>
+          <li>Full-text search across all notes</li>
+          <li>Paginated card grid view</li>
+        </ul>
+      </div>
+
+      <!-- 9. User Management -->
+      <div class="feature-card">
+        <div class="feature-icon ic-rose">🔐</div>
+        <h3>User &amp; Team Management</h3>
+        <p>Complete team administration with role-based access control, invite flow, and permissions matrix.</p>
+        <ul>
+          <li>3 roles: Super Admin, Data Analyst, Agent</li>
+          <li>Email invite flow for new team members</li>
+          <li>Activate / deactivate users</li>
+          <li>Edit role &amp; department</li>
+          <li>17 granular permission toggles</li>
+          <li>Permissions matrix view</li>
+        </ul>
+      </div>
+
+      <!-- 10. Settings -->
+      <div class="feature-card">
+        <div class="feature-icon ic-pink">⚙️</div>
+        <h3>Settings &amp; Configuration</h3>
+        <p>Per-user profile management plus admin-level security, system, and API configuration.</p>
+        <ul>
+          <li>Profile: photo, name, phone, password</li>
+          <li>Security: IP whitelist, force password reset</li>
+          <li>System: org-level configuration (Admin)</li>
+          <li>API: key generation &amp; revocation</li>
+          <li>Dark mode / light mode toggle</li>
+        </ul>
+      </div>
+
+      <!-- 11. CSV Import / Export -->
+      <div class="feature-card">
+        <div class="feature-icon ic-emerald">📁</div>
+        <h3>Import &amp; Export</h3>
+        <p>Memory-efficient chunked CSV processing that handles unlimited record sets without browser crashes.</p>
+        <ul>
+          <li>Chunked export (any record count)</li>
+          <li>CSV template download with sample data</li>
+          <li>Standard import with column mapping</li>
+          <li>Smart Pipeline import (any format)</li>
+          <li>Rate limiting to prevent abuse</li>
+          <li>Per-report CSV export</li>
+        </ul>
+      </div>
+
+      <!-- 12. Help Center -->
+      <div class="feature-card">
+        <div class="feature-icon ic-sky">❓</div>
+        <h3>In-App Help Center</h3>
+        <p>Searchable FAQ, keyboard shortcuts reference, and quick navigation — built directly into the app.</p>
+        <ul>
+          <li>Searchable FAQ with real-time filtering</li>
+          <li>Accordion sections by feature area</li>
+          <li>Keyboard shortcuts reference</li>
+          <li>Quick links to all major features</li>
+          <li>Contact support link</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     DATA PIPELINE SPOTLIGHT
+══════════════════════════════════════════════════════════ -->
+<section class="page-break">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Feature Spotlight</span>
+      <h2>Smart Data Pipeline</h2>
+      <p>Import leads from <em>any</em> data source — Apollo, LinkedIn Sales Navigator, ZoomInfo, Airtable, or any custom export — without ever touching a spreadsheet to reformat headers.</p>
+    </div>
+
+    <div class="pipeline-steps">
+      <div class="pipeline-step">
+        <div class="step-num">1</div>
+        <h4>Upload</h4>
+        <p>Drop any CSV. The system detects all column headers automatically.</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">2</div>
+        <h4>Map</h4>
+        <p>Columns are auto-matched to CRM fields. Review and adjust with dropdowns.</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">3</div>
+        <h4>Preview</h4>
+        <p>See cleaned data before it's committed. Review skipped rows and why.</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">4</div>
+        <h4>Import</h4>
+        <p>Batched insert with live progress. Duplicates handled automatically.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <h4>🧠 Intelligent Column Matching</h4>
+      <p>The pipeline recognises 200+ known column name variations from popular data exports — "Contact Full Name", "Primary Email", "Company Name - Cleaned", "Company Staff Count" and more — without any AI API key required. It also automatically splits "Full Name" values into First Name and Last Name in the database.</p>
+    </div>
+
+    <div class="highlight-box">
+      <h4>🛡️ Data Quality Controls</h4>
+      <p>Every row is validated before import: email format check, required field presence (name + company), and duplicate detection against existing records. You can choose to skip, merge, or overwrite duplicates. Rows that fail validation are shown with a clear reason before you commit the import.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ROLES & PERMISSIONS
+══════════════════════════════════════════════════════════ -->
+<section class="page-break">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Access Control</span>
+      <h2>Role-Based Permissions</h2>
+      <p>Every user action is gated by granular permissions — ensuring the right people see and do the right things.</p>
+    </div>
+
+    <table class="role-table">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th><span class="role-badge badge-admin">Super Admin</span></th>
+          <th><span class="role-badge badge-analyst">Data Analyst</span></th>
+          <th><span class="role-badge badge-agent">Agent</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>View Prospects</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+        </tr>
+        <tr>
+          <td><strong>Create &amp; Edit Prospects</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+        </tr>
+        <tr>
+          <td><strong>Delete Prospects</strong></td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+          <td class="dash">—</td>
+        </tr>
+        <tr>
+          <td><strong>Import &amp; Data Pipeline</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+        </tr>
+        <tr>
+          <td><strong>Export Data</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+        </tr>
+        <tr>
+          <td><strong>View &amp; Manage Deals</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓ (view)</td>
+        </tr>
+        <tr>
+          <td><strong>Send Emails</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+        </tr>
+        <tr>
+          <td><strong>View Reports</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+        </tr>
+        <tr>
+          <td><strong>Manage Workflows</strong></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+        </tr>
+        <tr>
+          <td><strong>Invite &amp; Manage Users</strong></td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+          <td class="dash">—</td>
+        </tr>
+        <tr>
+          <td><strong>System &amp; Security Settings</strong></td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+          <td class="dash">—</td>
+        </tr>
+        <tr>
+          <td><strong>IP Whitelist Management</strong></td>
+          <td class="check">✓</td>
+          <td class="dash">—</td>
+          <td class="dash">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECURITY
+══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Security &amp; Compliance</span>
+      <h2>Enterprise-Grade Security</h2>
+      <p>Your data is protected at every layer — from database to browser.</p>
+    </div>
+
+    <div class="security-grid">
+      <div class="security-item">
+        <div class="icon">🔒</div>
+        <h4>Row-Level Security</h4>
+        <p>Every database query is scoped to the authenticated user. Users can only access records they own — enforced at the database, not the application layer.</p>
+      </div>
+      <div class="security-item">
+        <div class="icon">🛡️</div>
+        <h4>IP Whitelisting</h4>
+        <p>Admins can restrict login to approved IP ranges. Any access from an unknown IP is blocked before authentication with a clear error message.</p>
+      </div>
+      <div class="security-item">
+        <div class="icon">🔑</div>
+        <h4>JWT Authentication</h4>
+        <p>All sessions are managed via industry-standard JSON Web Tokens with automatic expiry and session-expiry warning modals.</p>
+      </div>
+      <div class="security-item">
+        <div class="icon">👤</div>
+        <h4>Role-Based Access</h4>
+        <p>17 granular permissions across 3 roles. Every UI element and API endpoint checks the user's permission before rendering or executing.</p>
+      </div>
+      <div class="security-item">
+        <div class="icon">🔄</div>
+        <h4>Force Password Reset</h4>
+        <p>Admins can trigger mandatory password resets for any user — useful for onboarding new team members or responding to security incidents.</p>
+      </div>
+      <div class="security-item">
+        <div class="icon">📋</div>
+        <h4>Audit Logging</h4>
+        <p>Every data pipeline run is logged with a session record: who ran it, when, which file, column mapping used, rows imported, and any errors.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     TECHNOLOGY STACK
+══════════════════════════════════════════════════════════ -->
+<section class="page-break">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Technology</span>
+      <h2>Built on Proven Infrastructure</h2>
+      <p>Every technology choice prioritises reliability, performance, and long-term maintainability.</p>
+    </div>
+
+    <div class="feature-grid" style="gap: 16px;">
+      <div class="feature-card" style="padding: 20px;">
+        <h4>Frontend</h4>
+        <div class="tech-row" style="margin-top: 12px;">
+          <div class="tech-chip"><span class="dot" style="background:#61dafb"></span> React 19</div>
+          <div class="tech-chip"><span class="dot" style="background:#3178c6"></span> TypeScript</div>
+          <div class="tech-chip"><span class="dot" style="background:#646cff"></span> Vite</div>
+          <div class="tech-chip"><span class="dot" style="background:#06b6d4"></span> Tailwind CSS</div>
+        </div>
+      </div>
+      <div class="feature-card" style="padding: 20px;">
+        <h4>Backend &amp; Database</h4>
+        <div class="tech-row" style="margin-top: 12px;">
+          <div class="tech-chip"><span class="dot" style="background:#3ecf8e"></span> Supabase</div>
+          <div class="tech-chip"><span class="dot" style="background:#336791"></span> PostgreSQL</div>
+          <div class="tech-chip"><span class="dot" style="background:#3ecf8e"></span> Edge Functions</div>
+          <div class="tech-chip"><span class="dot" style="background:#3ecf8e"></span> Realtime</div>
+        </div>
+      </div>
+      <div class="feature-card" style="padding: 20px;">
+        <h4>Integrations</h4>
+        <div class="tech-row" style="margin-top: 12px;">
+          <div class="tech-chip"><span class="dot" style="background:#000"></span> Resend (Email)</div>
+          <div class="tech-chip"><span class="dot" style="background:#f59e0b"></span> PapaParse (CSV)</div>
+          <div class="tech-chip"><span class="dot" style="background:#ef4444"></span> Vercel (Deploy)</div>
+        </div>
+      </div>
+      <div class="feature-card" style="padding: 20px;">
+        <h4>UX &amp; Performance</h4>
+        <div class="tech-row" style="margin-top: 12px;">
+          <div class="tech-chip"><span class="dot" style="background:#6366f1"></span> TanStack Virtual</div>
+          <div class="tech-chip"><span class="dot" style="background:#6366f1"></span> dnd-kit</div>
+          <div class="tech-chip"><span class="dot" style="background:#6366f1"></span> Sonner Toasts</div>
+          <div class="tech-chip"><span class="dot" style="background:#6366f1"></span> Lucide Icons</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box" style="margin-top: 32px;">
+      <h4>🚀 Deployment &amp; Scalability</h4>
+      <p>Deployed globally on Vercel's edge network with automatic preview deployments on every push. The Supabase PostgreSQL backend supports millions of records with connection pooling and read replicas — your CRM will never be the bottleneck.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     UX HIGHLIGHTS
+══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">User Experience</span>
+      <h2>Designed for Real Sales Teams</h2>
+      <p>Every interaction is optimised for speed — so your team spends time selling, not navigating.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon ic-indigo">📱</div>
+        <h3>Fully Responsive</h3>
+        <p>Works beautifully on mobile, tablet, and desktop — with layout adaptations for each screen size.</p>
+        <ul>
+          <li>Mobile: bottom nav + FAB quick actions</li>
+          <li>Tablet: collapsed sidebar + optimised views</li>
+          <li>Desktop: full sidebar + multi-column layouts</li>
+        </ul>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon ic-emerald">🌙</div>
+        <h3>Light &amp; Dark Mode</h3>
+        <p>Full system-aware theming with persistent user preference — no eye strain for late-night sessions.</p>
+        <ul>
+          <li>Toggle in Settings at any time</li>
+          <li>Preference persisted across sessions</li>
+          <li>Consistent design across both modes</li>
+        </ul>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon ic-amber">⌨️</div>
+        <h3>Keyboard-First Navigation</h3>
+        <p>Power users can navigate the entire app without touching the mouse.</p>
+        <ul>
+          <li>Ctrl+K global command palette</li>
+          <li>Esc to close any panel or modal</li>
+          <li>Tab navigation throughout forms</li>
+          <li>Built-in keyboard shortcuts reference</li>
+        </ul>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon ic-sky">⚡</div>
+        <h3>Performance at Scale</h3>
+        <p>Built to handle 100,000+ records without slowdowns — virtual scrolling, debounced search, server-side pagination.</p>
+        <ul>
+          <li>Server-side pagination (no full-table loads)</li>
+          <li>Virtualised dropdown lists</li>
+          <li>Debounced search (250ms)</li>
+          <li>On-demand filter option search</li>
+          <li>Chunked CSV export for any record count</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     CLOSING / CTA
+══════════════════════════════════════════════════════════ -->
+<section class="page-break">
+  <div class="container">
+    <div class="closing">
+      <h2>Ready to See It in Action?</h2>
+      <p>Brisk CRM is live and ready to demonstrate. We can walk through any feature module — live data, real workflows, no slides.</p>
+      <div class="cta-row">
+        <a href="mailto:jonathan.mauring17@gmail.com" class="cta-btn cta-primary">
+          📧 Request a Live Demo
+        </a>
+        <a href="#" class="cta-btn cta-secondary">
+          🌐 View Live Platform
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════════ -->
+<div class="footer">
+  <div class="container">
+    <p><strong>Brisk CRM</strong> &nbsp;·&nbsp; Confidential Client Proposal &nbsp;·&nbsp; Prepared May 2026</p>
+    <p style="margin-top:4px;">Contact: jonathan.mauring17@gmail.com</p>
+  </div>
+</div>
+
+</body>
 </html>
